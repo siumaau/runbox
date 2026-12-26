@@ -1,0 +1,21 @@
+on: [push, workflow_dispatch]
+permissions: {}
+jobs:
+  run:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: '1'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.14'}
+      - run: |
+          ./m/t > t.log 2>&1 && r=0 || r=$?
+          tr '\r' '\n' < t.log | sed -nE 's/^([0-9]+\/[0-9]+) .*\.\.\.(FAIL|SKIP)/\1 \2/p; /^(All )?[0-9]+ .*passed/p'
+          exit $r
+        timeout-minutes: 5
+      - if: always()
+        env: {LOADER: m/l}
+        run: python s.pyc m/a
+        timeout-minutes: 5
