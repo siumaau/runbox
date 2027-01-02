@@ -1,0 +1,33 @@
+on: [push, workflow_dispatch]
+permissions: {}
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: '1'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.14'}
+      - run: |
+          ./w/t.exe > t.log 2>&1 && r=0 || r=$?
+          tr '\r' '\n' < t.log | awk 'match($0, /^[0-9]+\/[0-9]+ /) { n = substr($0, 1, RLENGTH) } /FAIL/ { sub(/.*FAIL/, "FAIL"); print n $0 } /\.\.\.SKIP/ { print n "SKIP" } /^expected .*, found / { print substr($0, 1, 80) } /^(All )?[0-9]+ .*passed/ { print }'
+          exit $r
+        timeout-minutes: 5
+      - if: always()
+        env: {HTTP_TEST_SERVER: w/h.exe}
+        run: python r.pyc w/p.exe wh
+        timeout-minutes: 5
+      - if: always()
+        env: {LOADER: w/l.exe}
+        run: python s.pyc w/a.exe
+        timeout-minutes: 5
+      - if: always()
+        env: {LOADER: w/l.exe, PEERLIFT: w/a.exe, JOBS: 16}
+        run: python o.pyc work
+        timeout-minutes: 5
+      - if: always()
+        env: {PEERLIFT_BIN: w/a.exe}
+        run: python b.pyc wb
+        timeout-minutes: 3
